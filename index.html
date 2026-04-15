@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدفع</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================
+   RESET & VARIABLES
+   ============================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #309255;
+  --primary-dark: #267a45;
+  --primary-light: #e8f5ed;
+  --orange: #eb8153;
+  --orange-light: #fef0ea;
+  --bg: #f5f5f5;
+  --white: #ffffff;
+  --dark: #212832;
+  --text: #212832;
+  --text-secondary: #7e7e7e;
+  --border: #e5e5e5;
+  --border-light: #f0f0f0;
+  --shadow: 0 1px 8px rgba(0,0,0,0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font: 'Readex Pro', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================
+   LAYOUT
+   ============================ */
+.page-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.page-header-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-header .logo {
+  width: 40px; height: 40px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.page-header .logo svg { width: 22px; height: 22px; fill: white; }
+
+.page-header h1 { font-size: 20px; font-weight: 700; color: var(--dark); }
+
+.main-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.checkout-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Desktop: summary wider than main */
+@media (min-width: 860px) {
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 28px;
+    align-items: flex-start;
+  }
+  .sidebar { position: sticky; top: 90px; }
+}
+
+/* ============================
+   SECTION CARDS
+   ============================ */
+.section-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.section-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-number {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0;
+}
+
+.section-number.locked { background: #d0d0d0; }
+
+.section-title { font-size: 16px; font-weight: 600; flex: 1; }
+
+.section-badge {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.section-badge svg { width: 18px; height: 18px; }
+.section-badge.show { display: flex; }
+
+.section-body { padding: 0 24px 24px; display: none; }
+.section-body.open { display: block; animation: fadeIn 0.3s ease; }
+
+.section-card.locked { opacity: 0.55; pointer-events: none; }
+
+/* Verified info row */
+.verified-row {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--primary-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.verified-row.show { display: flex; animation: fadeIn 0.3s ease; }
+
+.verified-row .vr-icon {
+  width: 22px; height: 22px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.verified-row .vr-icon svg { width: 12px; height: 12px; }
+
+.verified-row .vr-label { font-size: 12px; color: var(--text-secondary); }
+
+.verified-row .vr-value {
+  font-size: 14px; font-weight: 500; color: var(--dark);
+  direction: ltr; unicode-bidi: bidi-override;
+}
+
+/* ============================
+   FORM ELEMENTS
+   ============================ */
+.form-group { margin-bottom: 16px; }
+
+.form-group label {
+  display: block;
+  font-size: 14px; font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.form-hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--white);
+  transition: var(--transition);
+  outline: none;
+}
+
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.form-input.error { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,0.1); }
+.form-input:disabled { background: #fafafa; color: var(--text-secondary); }
+
+.error-msg { font-size: 12px; color: #e74c3c; margin-top: 4px; display: none; }
+.error-msg.show { display: block; }
+
+/* ============================
+   BUTTONS
+   ============================ */
+.btn {
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:disabled { background: #b8b8b8; cursor: not-allowed; }
+
+.btn .spinner {
+  display: none;
+  width: 20px; height: 20px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn.loading .btn-text { display: none; }
+.btn.loading .spinner { display: block; }
+
+/* Divider */
+.or-divider {
+  display: flex; align-items: center; gap: 16px;
+  margin: 18px 0;
+  color: var(--text-secondary); font-size: 13px;
+}
+
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Google Button */
+.btn-google {
+  width: 100%;
+  padding: 12px 20px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  font-family: var(--font);
+  font-size: 14px; font-weight: 500;
+  color: var(--text);
+  transition: var(--transition);
+}
+
+.btn-google:hover { background: #f8f8f8; border-color: #ccc; }
+.btn-google svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ============================
+   OTP
+   ============================ */
+.otp-container { display: none; animation: fadeIn 0.3s ease; }
+.otp-container.show { display: block; }
+
+.otp-desc {
+  font-size: 13px; color: var(--text-secondary);
+  margin-bottom: 14px; text-align: center;
+}
+
+.otp-desc strong { color: var(--text); font-weight: 500; direction: ltr; unicode-bidi: bidi-override; }
+
+.otp-inputs {
+  display: flex; gap: 8px;
+  justify-content: center;
+  direction: ltr;
+  margin-bottom: 12px;
+}
+
+.otp-input {
+  width: 46px; height: 52px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-family: var(--font);
+  font-size: 20px; font-weight: 600;
+  color: var(--text);
+  outline: none;
+  transition: var(--transition);
+}
+
+.otp-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); transform: scale(1.06); }
+.otp-input.filled { border-color: var(--primary); background: var(--primary-light); }
+
+.otp-resend { text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+
+.otp-resend button {
+  background: none; border: none;
+  color: var(--primary); font-family: var(--font);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+}
+
+.otp-resend button:disabled { color: var(--text-secondary); cursor: default; }
+
+/* ============================
+   PAYMENT METHODS
+   ============================ */
+.payment-methods { display: flex; flex-direction: column; gap: 10px; }
+
+.payment-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.payment-option:hover { border-color: rgba(48,146,85,0.3); }
+.payment-option.selected { border-color: var(--primary); background: var(--primary-light); }
+
+.payment-radio {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.payment-option.selected .payment-radio { border-color: var(--primary); }
+
+.payment-radio::after {
+  content: ''; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--primary);
+  transform: scale(0); transition: var(--transition);
+}
+
+.payment-option.selected .payment-radio::after { transform: scale(1); }
+
+.payment-label { font-size: 14px; font-weight: 500; flex: 1; }
+
+.payment-logos { display: flex; align-items: center; gap: 6px; }
+
+.payment-logos img, .payment-logos svg { height: 22px; }
+
+/* Single-line CC */
+.cc-single-form {
+  display: none; margin-top: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+.cc-single-form.show { display: block; }
+
+.cc-card-logos {
+  display: flex; gap: 8px; align-items: center;
+  margin-bottom: 12px;
+}
+
+.cc-card-logos svg { height: 28px; }
+
+.cc-single-wrap {
+  display: grid;
+  grid-template-columns: 1fr 100px 80px;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: var(--transition);
+  direction: ltr;
+}
+
+.cc-single-wrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.cc-single-wrap input {
+  border: none;
+  padding: 14px 12px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  background: transparent;
+  direction: ltr;
+  text-align: left;
+}
+
+.cc-single-wrap input:not(:last-child) {
+  border-right: 1px solid var(--border-light);
+}
+
+.cc-single-wrap input::placeholder { color: #bbb; }
+
+/* ============================
+   ORDER SUMMARY (SIDEBAR)
+   ============================ */
+.summary-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 24px;
+}
+
+.summary-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--dark); }
+
+.product-card { display: flex; gap: 12px; align-items: flex-start; }
+
+.product-img {
+  width: 80px; height: 80px;
+  border-radius: var(--radius-sm);
+  object-fit: cover; flex-shrink: 0;
+}
+
+.product-info { flex: 1; min-width: 0; }
+
+.product-name { font-size: 14px; font-weight: 600; color: var(--dark); line-height: 1.5; margin-bottom: 4px; display: block; }
+a.product-name { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a.product-name:hover { color: var(--primary-dark); }
+.product-trainer { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+
+.product-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.meta-item { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--text-secondary); }
+.meta-item svg { width: 13px; height: 13px; fill: var(--text-secondary); flex-shrink: 0; }
+
+.divider { height: 1px; background: var(--border-light); margin: 16px 0; }
+
+.price-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; font-size: 14px; color: var(--text-secondary);
+}
+
+.price-row .val { font-weight: 500; color: var(--text); }
+.price-row.discount { color: var(--orange); }
+.price-row.discount .val { color: var(--orange); }
+
+.price-row.total {
+  font-size: 17px; font-weight: 700; color: var(--dark);
+  padding-top: 12px; border-top: 1.5px solid var(--border); margin-top: 6px;
+}
+
+.price-row.total .val { color: var(--primary); font-size: 19px; }
+
+/* Coupon */
+.coupon-toggle {
+  background: none; border: none;
+  color: var(--primary); font-family: var(--font);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; padding: 8px 0; margin-top: 8px;
+  transition: var(--transition);
+}
+
+.coupon-toggle:hover { text-decoration: underline; }
+
+.coupon-form { display: none; margin-top: 10px; animation: fadeIn 0.3s ease; }
+.coupon-form.show { display: block; }
+
+.coupon-row { display: flex; gap: 8px; }
+
+.coupon-input {
+  flex: 1; padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px;
+  outline: none; transition: var(--transition);
+}
+
+.coupon-input:focus { border-color: var(--primary); }
+
+.coupon-btn {
+  padding: 10px 16px;
+  background: var(--primary); color: white; border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  transition: var(--transition);
+}
+
+.coupon-btn:hover { background: var(--primary-dark); }
+
+.coupon-msg { font-size: 12px; margin-top: 6px; display: none; }
+.coupon-msg.success { display: block; color: var(--primary); }
+.coupon-msg.error { display: block; color: #e74c3c; }
+
+/* Trust */
+.trust-items { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+.trust-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: var(--text-secondary); line-height: 1.5;
+}
+
+.trust-item svg { width: 16px; height: 16px; fill: var(--primary); flex-shrink: 0; margin-top: 2px; }
+
+/* ============================
+   STICKY CTA
+   ============================ */
+.sticky-cta {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--white);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+
+@media (max-width: 859px) { .sticky-cta.show { display: block; } }
+
+/* ============================
+   SUCCESS VIEW
+   ============================ */
+.success-view { display: none; }
+.success-view.show { display: block; }
+.checkout-view.hide { display: none; }
+
+.success-block {
+  max-width: 520px;
+  margin: 40px auto;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.success-anim { width: 88px; height: 88px; margin: 0 auto 24px; }
+
+.check-circle {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.check-svg { width: 42px; height: 42px; }
+
+.check-svg path {
+  stroke: var(--primary); stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 50; stroke-dashoffset: 50;
+  animation: drawCheck 0.5s 0.3s ease forwards;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+.success-title { font-size: 22px; font-weight: 700; color: var(--dark); margin-bottom: 24px; }
+
+.success-info { text-align: right; margin-bottom: 20px; }
+
+.s-row {
+  display: flex; justify-content: space-between;
+  padding: 10px 0; font-size: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.s-row:last-child { border-bottom: none; }
+.s-row .s-label { color: var(--text-secondary); }
+.s-row .s-val { font-weight: 600; color: var(--text); }
+.s-row .s-val.green { color: var(--primary); }
+
+.success-product {
+  display: flex; gap: 12px; align-items: center; text-align: right;
+  padding: 16px; background: var(--bg);
+  border-radius: var(--radius-sm); margin-bottom: 24px;
+}
+
+.success-product img { width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: cover; }
+.success-product .sp-name { font-size: 14px; font-weight: 600; }
+.success-product .sp-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ============================
+   CONFETTI
+   ============================ */
+.confetti-wrap {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 999; overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute; top: -12px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+}
+
+/* ============================
+   ANIMATIONS
+   ============================ */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); } 40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(3px); }
+}
+.shake { animation: shake 0.4s ease; }
+.price-anim { transition: all 0.35s ease; }
+.price-anim.updating { opacity: 0; transform: translateY(-6px); }
+
+/* ============================
+   RESPONSIVE
+   ============================ */
+@media (max-width: 859px) {
+  .main-container { padding: 16px 12px; }
+  .section-header { padding: 16px 18px; }
+  .section-body { padding: 0 18px 20px; }
+  .summary-card { padding: 18px; }
+  .success-block { margin: 20px 12px; padding: 28px 20px; }
+  .sidebar { order: -1; }
+  .cc-single-wrap { grid-template-columns: 1fr 90px 70px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="page-header">
+  <div class="page-header-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <h1>الدفع</h1>
+  </div>
+</header>
+
+<!-- ============================
+     CHECKOUT VIEW
+     ============================ -->
+<div class="checkout-view" id="checkout-view">
+  <div class="main-container">
+    <div class="checkout-grid">
+
+      <!-- ========================
+           MAIN COLUMN
+           ======================== -->
+      <div class="main-col">
+
+        <!-- SECTION 1: ACCOUNT (email + phone + OTPs) -->
+        <div class="section-card" id="section-account">
+          <div class="section-header">
+            <div class="section-number" id="account-num">1</div>
+            <span class="section-title" id="account-title">إنشاء حساب أو تسجيل الدخول</span>
+            <div class="section-badge" id="account-badge">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>تم التحقق</span>
+            </div>
+          </div>
+
+          <div class="section-body open" id="account-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;line-height:1.7" id="account-desc">
+              يجب إنشاء حساب أو تسجيل الدخول للوصول إلى مشترياتك ومتابعة الدورات التدريبية.
+            </p>
+
+            <!-- Email Form -->
+            <div id="account-form">
+              <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" class="form-input" id="email-input" placeholder="example@email.com" dir="ltr" autocomplete="email">
+                <div class="error-msg" id="email-error">يرجى إدخال بريد إلكتروني صحيح</div>
+              </div>
+
+              <button class="btn btn-primary" id="btn-email-continue" onclick="handleEmailContinue()">
+                <span class="btn-text">متابعة</span>
+                <div class="spinner"></div>
+              </button>
+
+              <div class="or-divider">أو</div>
+
+              <button class="btn-google" id="btn-google" onclick="handleGoogleSignIn()">
+                <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                Sign in with Google
+              </button>
+            </div>
+
+            <!-- Email OTP -->
+            <div class="otp-container" id="email-otp-container">
+              <div class="otp-desc">تم إرسال رمز التحقق إلى <strong id="otp-email-display"></strong></div>
+              <div class="otp-inputs" id="email-otp-inputs">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+              </div>
+              <div class="otp-resend">
+                <button id="resend-email" disabled onclick="resendOTP('email')">إعادة إرسال الرمز</button>
+                <span id="email-timer">(00:30)</span>
+              </div>
+            </div>
+
+            <!-- Verified Email Row -->
+            <div class="verified-row" id="vr-email">
+              <div class="vr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div>
+                <div class="vr-label">البريد الإلكتروني</div>
+                <div class="vr-value" id="vr-email-val"></div>
+              </div>
+            </div>
+
+            <!-- Phone (appears after email verified) -->
+            <div id="phone-section" style="display:none">
+              <div class="form-group">
+                <label>رقم الجوال</label>
+                <input type="tel" class="form-input" id="phone-input" placeholder="05XXXXXXXX" dir="ltr" autocomplete="tel">
+                <div class="form-hint">لإرسال رمز التحقق على هذا الرقم</div>
+                <div class="error-msg" id="phone-error">يرجى إدخال رقم جوال صحيح</div>
+              </div>
+
+              <button class="btn btn-primary" id="btn-phone-send" onclick="handlePhoneSend()">
+                <span class="btn-text">إرسال رمز التحقق</span>
+                <div class="spinner"></div>
+              </button>
+            </div>
+
+            <!-- Phone OTP -->
+            <div class="otp-container" id="phone-otp-container">
+              <div class="otp-desc">تم إرسال رمز التحقق إلى <strong id="otp-phone-display"></strong></div>
+              <div class="otp-inputs" id="phone-otp-inputs">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric">
+              </div>
+              <div class="otp-resend">
+                <button id="resend-phone" disabled onclick="resendOTP('phone')">إعادة إرسال الرمز</button>
+                <span id="phone-timer">(00:30)</span>
+              </div>
+            </div>
+
+            <!-- Verified Phone Row -->
+            <div class="verified-row" id="vr-phone">
+              <div class="vr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div>
+                <div class="vr-label">رقم الجوال</div>
+                <div class="vr-value" id="vr-phone-val"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: PAYMENT METHODS -->
+        <div class="section-card locked" id="section-payment" style="margin-top:16px">
+          <div class="section-header">
+            <div class="section-number locked" id="payment-num">2</div>
+            <span class="section-title">وسائل الدفع</span>
+          </div>
+
+          <div class="section-body" id="payment-body">
+            <label style="display:block;font-size:14px;font-weight:600;margin-bottom:12px">اختر وسيلة الدفع</label>
+
+            <div class="payment-methods">
+              <!-- Credit Card -->
+              <div class="payment-option selected" onclick="selectPayment('card', this)">
+                <div class="payment-radio"></div>
+                <span class="payment-label">بطاقة الائتمان / الخصم المباشر</span>
+                <div class="payment-logos">
+                  <svg viewBox="0 0 48 32" height="22"><rect width="48" height="32" rx="4" fill="#1a1f71"/><path d="M19.5 21h-2.7l1.7-10.5h2.7L19.5 21zm11.2-10.2c-.5-.2-1.4-.4-2.4-.4-2.7 0-4.5 1.4-4.5 3.4 0 1.5 1.4 2.3 2.4 2.8 1 .5 1.4.8 1.4 1.3 0 .7-.8 1-1.6 1-1.1 0-1.6-.2-2.5-.5l-.3-.2-.4 2.2c.6.3 1.8.5 3 .5 2.8 0 4.7-1.4 4.7-3.5 0-1.2-.7-2.1-2.3-2.8-.9-.5-1.5-.8-1.5-1.3 0-.4.5-.9 1.5-.9.9 0 1.5.2 2 .4l.2.1.3-2.1zm6.8-.3h-2.1c-.6 0-1.1.2-1.4.8L30.4 21h2.8l.6-1.5h3.5l.3 1.5h2.5l-2.2-10.5h-2.4zm-2.6 6.8l1.1-3 .3-.8.2.7.6 3.1h-2.2zM16.2 10.5l-2.6 7.2-.3-1.4-.9-4.6c-.2-.6-.6-.8-1.3-.9H7.6l-.1.3c.8.2 1.7.5 2.2.8.3.2.4.3.5.7l2.1 8.1h2.9l4.3-10.2h-3.3z" fill="#fff"/></svg>
+                  <svg viewBox="0 0 48 32" height="22"><rect width="48" height="32" rx="4" fill="#252525"/><circle cx="19" cy="16" r="8" fill="#eb001b"/><circle cx="29" cy="16" r="8" fill="#f79e1b"/><path d="M24 10.3a8 8 0 0 1 0 11.4 8 8 0 0 1 0-11.4z" fill="#ff5f00"/></svg>
+                  <svg viewBox="0 0 48 32" height="22"><rect width="48" height="32" rx="4" fill="#2e77bc"/><text x="24" y="19" fill="white" font-size="9" font-weight="bold" text-anchor="middle" font-family="Arial">AMEX</text></svg>
+                  <svg viewBox="0 0 48 32" height="22"><rect width="48" height="32" rx="4" fill="#fff" stroke="#e5e5e5"/><text x="24" y="18" fill="#004d8b" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial">mada</text><rect x="8" y="20" width="8" height="3" rx="1" fill="#00a4e4"/><rect x="17" y="20" width="8" height="3" rx="1" fill="#82c341"/></svg>
+                </div>
+              </div>
+
+              <!-- CC Form directly under card option -->
+              <div class="cc-single-form show" id="cc-form" style="margin-top:0;padding:0 0 0 32px">
+                <div class="cc-single-wrap">
+                  <input type="text" id="cc-number" placeholder="Card number" maxlength="19" inputmode="numeric" oninput="formatCardNumber(this)">
+                  <input type="text" id="cc-expiry" placeholder="MM/YY" maxlength="5" inputmode="numeric" oninput="formatExpiry(this)">
+                  <input type="text" id="cc-cvv" placeholder="CVV" maxlength="4" inputmode="numeric">
+                </div>
+              </div>
+
+              <!-- Google Pay -->
+              <div class="payment-option" onclick="selectPayment('google', this)">
+                <div class="payment-radio"></div>
+                <span class="payment-label">Google Pay</span>
+                <div class="payment-logos">
+                  <svg width="50" height="22" viewBox="0 0 50 20"><path d="M22.5 10c0-.7-.1-1.3-.2-2H12.5v3.8h5.6c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z" fill="#4285F4"/><path d="M12.5 19.5c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H3.2v2.7c1.7 3.5 5.3 5.7 9.3 5.7z" fill="#34A853"/><path d="M6.7 11.8c-.2-.6-.3-1.3-.3-2s.1-1.3.3-2V5.2H3.2C2.5 6.5 2 8.2 2 10s.5 3.5 1.2 4.8l3.5-3z" fill="#FBBC05"/><path d="M12.5 4.5c1.5 0 2.9.5 4 1.5l3-3C17.6 1.2 15.3.5 12.5.5c-4 0-7.6 2.2-9.3 5.7l3.5 2.7c.8-2.5 3.1-4.4 5.8-4.4z" fill="#EA4335"/><text x="31" y="14" fill="#5f6368" font-size="10" font-weight="500" font-family="Arial">Pay</text></svg>
+                </div>
+              </div>
+
+              <!-- Apple Pay -->
+              <div class="payment-option" onclick="selectPayment('apple', this)">
+                <div class="payment-radio"></div>
+                <span class="payment-label">Apple Pay</span>
+                <div class="payment-logos">
+                  <svg width="50" height="22" viewBox="0 0 165 40"><path d="M28.2 7.2c1.7-2.2 2.9-5.2 2.4-8.2-2.4.1-5.2 1.6-6.9 3.6-1.5 1.8-2.8 4.6-2.5 7.4 2.7.2 5.3-1.4 7-2.8zm2.4 4.3c-3.9-.2-7.2 2.2-9.1 2.2-1.8 0-4.6-2.1-7.6-2.1-3.9.1-7.5 2.3-9.5 5.8-4.1 7-.1 17.4 2.9 23.1 1.9 2.8 4.2 6 7.2 5.9 2.9-.1 4-1.9 7.4-1.9 3.5 0 4.4 1.9 7.5 1.8 3.1-.1 5.1-2.9 7-5.7 2.2-3.2 3.1-6.3 3.1-6.5-.1 0-6-2.3-6-9.1 0-5.7 4.7-8.5 4.9-8.6-2.7-4-6.9-4.4-8.3-4.5l.5-.4z" fill="#000"/><path d="M72.4 9.7c7.3 0 12.4 5 12.4 12.3s-5.2 12.4-12.6 12.4h-8.1V47h-6V9.7h14.3zm-8.3 20h6.7c5.1 0 8-2.7 8-7.6s-2.9-7.6-8-7.6h-6.7v15.2zm26.2 11.8c0-4.9 3.7-7.9 10.4-8.3l7.7-.4V30c0-3.1-2.1-5-5.6-5-3.3 0-5.4 1.7-5.9 4.2h-5.5c.3-5.2 4.7-9 11.6-9 6.8 0 11.2 3.6 11.2 9.2V47h-5.5v-4.5h-.1c-1.6 2.9-5.2 4.9-8.9 4.9-5.5 0-9.4-3.4-9.4-8.9zm18.1-2.7V36l-7 .4c-3.4.2-5.4 1.8-5.4 4.2 0 2.4 2 4.1 5.2 4.1 4.1 0 7.2-2.8 7.2-6.9zm12.5 16.5V50c.5.1 1.5.1 2 .1 2.8 0 4.4-1.2 5.3-4.2l.6-1.8-10.8-30.4h6.3l7.8 25h.1l7.8-25h6.1l-11.2 32.1c-2.5 7.2-5.5 9.6-11.6 9.6-.5-.1-1.9-.1-2.4-.2z" fill="#000"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pay button -->
+            <button class="btn btn-primary" id="btn-pay" onclick="handlePayment()" style="margin-top:20px">
+              <span class="btn-text">ادفع الآن — <span id="pay-total">485</span> ر.س</span>
+              <div class="spinner"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================
+           SIDEBAR (wider)
+           ======================== -->
+      <div class="sidebar">
+        <div class="summary-card">
+          <div class="summary-title">ملخص الطلب</div>
+
+          <div class="product-card">
+            <img src="https://public.acadimiat.com/2rlh5glg7mnlecjtnyxhbr8bg87ge7pnmu4wmk6vfrbiidds69.png" alt="صورة الدورة" class="product-img">
+            <div class="product-info">
+              <a href="https://thabithejazi.acadimiat.com/c/2266/%D9%85%D9%87%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B1%D8%B6%20%D9%88%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85landing" target="_blank" class="product-name">مهارات العرض والتقديم</a>
+              <div class="product-trainer">م. ثابت الحجازي</div>
+              <div class="product-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+                  42 ساعة
+                </div>
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+                  128 درس
+                </div>
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                  يبدأ: 1 مايو 2026
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="price-row">
+            <span>السعر</span>
+            <span class="val">497 ر.س</span>
+          </div>
+          <div class="price-row discount">
+            <span>الخصم</span>
+            <span class="val" id="discount-val">- 12 ر.س</span>
+          </div>
+          <div class="price-row total">
+            <span>الإجمالي</span>
+            <span class="val price-anim" id="total-price">485 ر.س</span>
+          </div>
+
+          <button class="coupon-toggle" id="coupon-toggle" onclick="toggleCoupon()">هل لديك كوبون خصم؟</button>
+          <div class="coupon-form" id="coupon-form">
+            <div class="coupon-row">
+              <input type="text" class="coupon-input" id="coupon-input" placeholder="رمز الخصم">
+              <button class="coupon-btn" id="coupon-btn" onclick="applyCoupon()">تطبيق</button>
+            </div>
+            <div class="coupon-msg" id="coupon-msg"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="trust-items">
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l6.59-6.59L19 8l-8 8z"/></svg>
+              <span>بياناتك محمية بتشفير SSL 256-bit</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              <span>بالمتابعة، أنت توافق على <a href="#" style="color:var(--primary);text-decoration:none;font-weight:500">الشروط والأحكام</a> و<a href="#" style="color:var(--primary);text-decoration:none;font-weight:500">سياسة الخصوصية</a></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SUCCESS VIEW
+     ============================ -->
+<div class="success-view" id="success-view">
+  <div class="main-container">
+    <div class="success-block">
+      <div class="success-anim">
+        <div class="check-circle">
+          <svg class="check-svg" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+      <h1 class="success-title">تم الشراء بنجاح</h1>
+      <div class="success-info">
+        <div class="s-row">
+          <span class="s-label">رقم الطلب</span>
+          <span class="s-val" id="s-order-num">#AC-20260415-7842</span>
+        </div>
+        <div class="s-row">
+          <span class="s-label">المبلغ المدفوع</span>
+          <span class="s-val green" id="s-paid">485 ر.س</span>
+        </div>
+        <div class="s-row">
+          <span class="s-label">طريقة الدفع</span>
+          <span class="s-val" id="s-method">بطاقة ائتمان</span>
+        </div>
+      </div>
+      <div class="success-product">
+        <img src="https://public.acadimiat.com/2rlh5glg7mnlecjtnyxhbr8bg87ge7pnmu4wmk6vfrbiidds69.png" alt="صورة الدورة">
+        <div>
+          <a href="https://thabithejazi.acadimiat.com/c/2266/%D9%85%D9%87%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B1%D8%B6%20%D9%88%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85landing" target="_blank" class="sp-name" style="color:var(--primary);text-decoration:underline;text-underline-offset:3px">مهارات العرض والتقديم</a>
+          <div class="sp-meta">دورة تدريبية - 42 ساعة - 128 درس</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="window.location.reload()">
+        <span class="btn-text">ابدأ التعلم الآن</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY CTA -->
+<div class="sticky-cta" id="sticky-cta">
+  <button class="btn btn-primary" id="btn-pay-mobile" onclick="handlePayment()">
+    <span class="btn-text">ادفع الآن — <span id="pay-total-m">485</span> ر.س</span>
+    <div class="spinner"></div>
+  </button>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+/* ============================
+   STATE
+   ============================ */
+let emailVerified = false;
+let phoneVerified = false;
+let selectedPayment = 'card';
+let currentTotal = 485;
+let basePrice = 497;
+let discount = 12;
+let emailTimerInt = null;
+let phoneTimerInt = null;
+let userEmail = '';
+let userPhone = '';
+
+/* ============================
+   EMAIL FLOW
+   ============================ */
+function handleEmailContinue() {
+  const email = document.getElementById('email-input').value.trim();
+  const err = document.getElementById('email-error');
+  const input = document.getElementById('email-input');
+
+  input.classList.remove('error');
+  err.classList.remove('show');
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    input.classList.add('error');
+    err.classList.add('show');
+    return;
+  }
+
+  userEmail = email;
+  const btn = document.getElementById('btn-email-continue');
+  btn.classList.add('loading');
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('account-form').style.display = 'none';
+    document.getElementById('otp-email-display').textContent = email;
+    document.getElementById('email-otp-container').classList.add('show');
+    startTimer('email', 30);
+    focusFirstOTP('email-otp-inputs');
+  }, 1000);
+}
+
+/* GOOGLE SIGN-IN */
+function handleGoogleSignIn() {
+  const btn = document.getElementById('btn-google');
+  btn.style.opacity = '0.6';
+  btn.style.pointerEvents = 'none';
+  btn.innerHTML = '<div style="width:18px;height:18px;border:2px solid #ccc;border-top-color:#333;border-radius:50%;animation:spin 0.7s linear infinite"></div> جارٍ التحقق...';
+
+  setTimeout(() => {
+    userEmail = 'user@gmail.com';
+    completeEmailVerification(userEmail);
+  }, 1500);
+}
+
+function completeEmailVerification(email) {
+  emailVerified = true;
+  if (emailTimerInt) clearInterval(emailTimerInt);
+
+  // Hide form and OTP
+  document.getElementById('account-form').style.display = 'none';
+  document.getElementById('email-otp-container').classList.remove('show');
+
+  // Show verified email row
+  document.getElementById('vr-email-val').textContent = email;
+  document.getElementById('vr-email').classList.add('show');
+
+  // Show phone section
+  document.getElementById('phone-section').style.display = 'block';
+  document.getElementById('phone-section').style.animation = 'fadeIn 0.4s ease';
+
+  setTimeout(() => {
+    document.getElementById('phone-input').focus();
+  }, 300);
+}
+
+/* ============================
+   PHONE FLOW
+   ============================ */
+function handlePhoneSend() {
+  const phone = document.getElementById('phone-input').value.trim();
+  const err = document.getElementById('phone-error');
+  const input = document.getElementById('phone-input');
+
+  input.classList.remove('error');
+  err.classList.remove('show');
+
+  if (!/^(05|5|\+9665)\d{8}$/.test(phone.replace(/\s/g, ''))) {
+    input.classList.add('error');
+    err.classList.add('show');
+    return;
+  }
+
+  userPhone = phone;
+  const btn = document.getElementById('btn-phone-send');
+  btn.classList.add('loading');
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    // Keep phone section visible but hide the button
+    document.getElementById('btn-phone-send').style.display = 'none';
+    document.getElementById('phone-input').disabled = true;
+    document.getElementById('otp-phone-display').textContent = phone;
+    document.getElementById('phone-otp-container').classList.add('show');
+    startTimer('phone', 30);
+    focusFirstOTP('phone-otp-inputs');
+  }, 1000);
+}
+
+function completePhoneVerification() {
+  phoneVerified = true;
+  if (phoneTimerInt) clearInterval(phoneTimerInt);
+
+  // Hide phone form + OTP
+  document.getElementById('phone-section').style.display = 'none';
+  document.getElementById('phone-otp-container').classList.remove('show');
+
+  // Show verified phone row
+  document.getElementById('vr-phone-val').textContent = userPhone;
+  document.getElementById('vr-phone').classList.add('show');
+
+  // Change section title to "معلومات الحساب"
+  document.getElementById('account-title').textContent = 'معلومات الحساب';
+  document.getElementById('account-desc').style.display = 'none';
+  document.getElementById('account-badge').classList.add('show');
+  document.getElementById('account-num').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  // Unlock payment section
+  unlockPaymentSection();
+}
+
+/* ============================
+   PAYMENT SECTION
+   ============================ */
+function unlockPaymentSection() {
+  const section = document.getElementById('section-payment');
+  section.classList.remove('locked');
+  document.getElementById('payment-num').classList.remove('locked');
+  document.getElementById('payment-body').classList.add('open');
+  showStickyCTA();
+}
+
+function showStickyCTA() {
+  document.getElementById('sticky-cta').classList.add('show');
+}
+
+/* ============================
+   OTP LOGIC
+   ============================ */
+function setupOTPInputs(containerId, onComplete) {
+  const container = document.getElementById(containerId);
+  const inputs = container.querySelectorAll('.otp-input');
+
+  inputs.forEach((input, i) => {
+    input.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D/g, '');
+      e.target.value = val;
+      if (val) {
+        e.target.classList.add('filled');
+        if (i < 5) inputs[i + 1].focus();
+      } else {
+        e.target.classList.remove('filled');
+      }
+      if (Array.from(inputs).every(inp => inp.value.length === 1)) onComplete();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0) {
+        inputs[i - 1].focus();
+        inputs[i - 1].value = '';
+        inputs[i - 1].classList.remove('filled');
+      }
+    });
+
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+      pasted.split('').forEach((ch, idx) => {
+        if (inputs[idx]) { inputs[idx].value = ch; inputs[idx].classList.add('filled'); }
+      });
+      if (pasted.length === 6) onComplete();
+      else if (inputs[pasted.length]) inputs[pasted.length].focus();
+    });
+  });
+}
+
+function focusFirstOTP(id) {
+  const first = document.querySelector('#' + id + ' .otp-input');
+  if (first) first.focus();
+}
+
+function startTimer(type, secs) {
+  const timerEl = document.getElementById(type + '-timer');
+  const resendBtn = document.getElementById('resend-' + type);
+  let rem = secs;
+  resendBtn.disabled = true;
+  timerEl.style.display = 'inline';
+
+  const tick = () => {
+    timerEl.textContent = '(' + String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0') + ')';
+    if (rem <= 0) {
+      clearInterval(interval);
+      resendBtn.disabled = false;
+      timerEl.style.display = 'none';
+    }
+    rem--;
+  };
+  tick();
+  const interval = setInterval(tick, 1000);
+  if (type === 'email') emailTimerInt = interval;
+  else phoneTimerInt = interval;
+}
+
+function resendOTP(type) {
+  startTimer(type, 30);
+  const inputs = document.querySelectorAll('#' + type + '-otp-inputs .otp-input');
+  inputs.forEach(inp => { inp.value = ''; inp.classList.remove('filled'); inp.disabled = false; });
+  focusFirstOTP(type + '-otp-inputs');
+}
+
+/* ============================
+   PAYMENT METHODS
+   ============================ */
+function selectPayment(type, el) {
+  selectedPayment = type;
+  document.querySelectorAll('.payment-option').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('cc-form').classList.toggle('show', type === 'card');
+}
+
+function formatCardNumber(input) {
+  let val = input.value.replace(/\D/g, '').slice(0, 16);
+  input.value = val.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function formatExpiry(input) {
+  let val = input.value.replace(/\D/g, '').slice(0, 4);
+  if (val.length >= 2) val = val.slice(0, 2) + '/' + val.slice(2);
+  input.value = val;
+}
+
+/* ============================
+   COUPON
+   ============================ */
+function toggleCoupon() {
+  const form = document.getElementById('coupon-form');
+  form.classList.toggle('show');
+  if (form.classList.contains('show')) {
+    document.getElementById('coupon-input').focus();
+    document.getElementById('coupon-toggle').textContent = 'إخفاء حقل الكوبون';
+  } else {
+    document.getElementById('coupon-toggle').textContent = 'هل لديك كوبون خصم؟';
+  }
+}
+
+function applyCoupon() {
+  const input = document.getElementById('coupon-input');
+  const msg = document.getElementById('coupon-msg');
+  const code = input.value.trim().toUpperCase();
+  msg.className = 'coupon-msg';
+
+  if (!code) { input.classList.add('shake'); setTimeout(() => input.classList.remove('shake'), 400); return; }
+
+  const btn = document.getElementById('coupon-btn');
+  btn.textContent = '...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.textContent = 'تطبيق';
+    btn.disabled = false;
+
+    if (code === 'ACADEMY' || code === 'SALE50') {
+      const extra = code === 'ACADEMY' ? 100 : 200;
+      discount = 12 + extra;
+      currentTotal = basePrice - discount;
+
+      msg.className = 'coupon-msg success';
+      msg.textContent = 'تم تطبيق رمز الخصم بنجاح!';
+
+      const totalEl = document.getElementById('total-price');
+      totalEl.classList.add('updating');
+      document.getElementById('discount-val').textContent = '- ' + discount + ' ر.س';
+
+      setTimeout(() => {
+        totalEl.textContent = currentTotal + ' ر.س';
+        totalEl.classList.remove('updating');
+        updatePayBtns();
+      }, 300);
+
+      input.disabled = true;
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+    } else {
+      msg.className = 'coupon-msg error';
+      msg.textContent = 'رمز الخصم غير صالح';
+      input.classList.add('shake');
+      setTimeout(() => input.classList.remove('shake'), 400);
+    }
+  }, 800);
+}
+
+function updatePayBtns() {
+  document.getElementById('pay-total').textContent = currentTotal;
+  document.getElementById('pay-total-m').textContent = currentTotal;
+}
+
+/* ============================
+   PAYMENT
+   ============================ */
+function handlePayment() {
+  const isMobile = window.innerWidth < 860;
+  const btn = document.getElementById(isMobile ? 'btn-pay-mobile' : 'btn-pay');
+  btn.classList.add('loading');
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('s-paid').textContent = currentTotal + ' ر.س';
+    const names = { card: 'بطاقة ائتمان', apple: 'Apple Pay', google: 'Google Pay' };
+    document.getElementById('s-method').textContent = names[selectedPayment] || 'بطاقة ائتمان';
+    document.getElementById('s-order-num').textContent = '#AC-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+
+    document.getElementById('checkout-view').classList.add('hide');
+    document.getElementById('sticky-cta').classList.remove('show');
+    document.getElementById('success-view').classList.add('show');
+    window.scrollTo({ top: 0 });
+    launchConfetti();
+  }, 2200);
+}
+
+/* ============================
+   CONFETTI
+   ============================ */
+function launchConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  const colors = ['#309255', '#eb8153', '#6418c3', '#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96e6a1'];
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = 5 + Math.random() * 9;
+      el.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;background:' + colors[Math.floor(Math.random() * colors.length)] + ';border-radius:' + (Math.random() > 0.5 ? '50%' : '2px') + ';animation-duration:' + (2.2 + Math.random() * 1.8) + 's;';
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }, i * 35);
+  }
+}
+
+/* ============================
+   INIT
+   ============================ */
+function init() {
+  setupOTPInputs('email-otp-inputs', () => {
+    setTimeout(() => completeEmailVerification(userEmail), 500);
+  });
+
+  setupOTPInputs('phone-otp-inputs', () => {
+    setTimeout(() => completePhoneVerification(), 500);
+  });
+
+  document.getElementById('email-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleEmailContinue();
+  });
+
+  document.getElementById('phone-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handlePhoneSend();
+  });
+
+  updatePayBtns();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
